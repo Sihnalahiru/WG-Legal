@@ -1,6 +1,6 @@
 {
   "name": "LexRegister",
-  "description": "PWA Legal & Litigation Case Register with visual timeline maps, court calendar, document checklists, analytics, hearing alerts, and GitHub versioned sync.",
+  "description": "PWA Legal & Litigation Case Register with visual timeline maps, court calendar, document checklists, analytics, and hearing alerts.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

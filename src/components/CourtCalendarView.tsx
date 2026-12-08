@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
-import {ChevronLeft, ChevronRight, GitBranch} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Gavel} from 'lucide-react';
 import type {CaseStage, LegalCase} from '../types/legal';
+import {getLocalTodayIso} from '../utils/storage';
 
 interface CourtCalendarViewProps {
   cases: LegalCase[];
@@ -25,8 +26,11 @@ export const CourtCalendarView: React.FC<CourtCalendarViewProps> = ({
   onQuickNextDateChange,
   onQuickStageChange,
 }) => {
-  const [viewDate, setViewDate] = useState(() => new Date(2026, 11, 1)); // Dec 2026
-  const [selectedDayStr, setSelectedDayStr] = useState(() => '2026-12-10');
+  const [viewDate, setViewDate] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedDayStr, setSelectedDayStr] = useState(() => getLocalTodayIso());
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -82,7 +86,7 @@ export const CourtCalendarView: React.FC<CourtCalendarViewProps> = ({
   const goToToday = () => {
     const now = new Date();
     setViewDate(new Date(now.getFullYear(), now.getMonth(), 1));
-    setSelectedDayStr(now.toISOString().slice(0, 10));
+    setSelectedDayStr(getLocalTodayIso(now));
   };
 
   return (
@@ -148,7 +152,7 @@ export const CourtCalendarView: React.FC<CourtCalendarViewProps> = ({
 
             const dayEvents = eventsByDate.get(cell.dateStr) || [];
             const isSelected = selectedDayStr === cell.dateStr;
-            const todayIso = new Date().toISOString().slice(0, 10);
+            const todayIso = getLocalTodayIso();
             const isToday = todayIso === cell.dateStr;
 
             return (
@@ -288,7 +292,7 @@ export const CourtCalendarView: React.FC<CourtCalendarViewProps> = ({
                       onClick={() => onOpenTimeline(ev.legalCase.id)}
                       className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] dark:text-sky-400 hover:underline cursor-pointer"
                     >
-                      <GitBranch className="w-3 h-3" />
+                      <Gavel className="w-3 h-3" />
                       Timeline
                     </button>
                   </div>

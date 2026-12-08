@@ -27,7 +27,7 @@ export const DocumentManagerModal: React.FC<DocumentManagerModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('Please choose a file smaller than 5 MB for offline & GitHub sync.');
+      setErrorMsg('Please choose a file smaller than 5 MB for offline browser storage.');
       return;
     }
 
@@ -36,7 +36,12 @@ export const DocumentManagerModal: React.FC<DocumentManagerModalProps> = ({
       const dataUrl = typeof reader.result === 'string' ? reader.result : '';
       if (!dataUrl) return;
       const docId = `doc-${Date.now()}`;
-      await saveDocumentBlob(docId, dataUrl);
+      try {
+        await saveDocumentBlob(docId, dataUrl);
+      } catch {
+        setErrorMsg('Unable to save file to local browser storage. Please check browser storage permissions.');
+        return;
+      }
       const newDoc: CaseDocument = {
         id: docId,
         name: file.name,
@@ -45,28 +50,34 @@ export const DocumentManagerModal: React.FC<DocumentManagerModalProps> = ({
         sizeBytes: file.size,
         uploadedAt: new Date().toISOString().slice(0, 10),
         uploadedBy: legalCase.caseHandleBy,
-        syncedToGitHub: false,
         note: uploadNote.trim() || undefined,
       };
       onAddDocument(legalCase.id, newDoc, dataUrl);
       setUploadNote('');
       e.target.value = '';
     };
+    reader.onerror = () => {
+      setErrorMsg('Failed to read the selected file.');
+    };
     reader.readAsDataURL(file);
   };
 
   const handleDownloadDoc = async (doc: CaseDocument) => {
-    const blobUrl = await getDocumentBlob(doc.id);
-    if (!blobUrl) {
-      setErrorMsg(
-        `"${doc.name}" is a reference record or stored in GitHub (${doc.githubPath || 'pending upload'}).`
-      );
-      return;
+    try {
+      const blobUrl = await getDocumentBlob(doc.id);
+      if (!blobUrl) {
+        setErrorMsg(
+          `"${doc.name}" is a sample/reference record with no local file attached on this browser.`
+        );
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = doc.name;
+      a.click();
+    } catch {
+      setErrorMsg('Unable to access local document storage.');
     }
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = doc.name;
-    a.click();
   };
 
   const formatBytes = (bytes: number) => {
@@ -175,7 +186,7 @@ export const DocumentManagerModal: React.FC<DocumentManagerModalProps> = ({
                 />
               </label>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Stored offline in IndexedDB &amp; queued for GitHub repository sync
+                Stored locally in browser IndexedDB for offline access
               </span>
             </div>
 

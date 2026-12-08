@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'WG Legal Register',
           short_name: 'WG Legal',
           description:
-            'WG Legal Register PWA with timeline maps, court calendar, document management, Excel & chart reports, and GitHub versioned sync.',
+            'WG Legal Register PWA with timeline maps, court calendar, document management, and Excel & chart reports.',
           theme_color: '#1E3A5F',
           background_color: '#F8FAFC',
           display: 'standalone',
@@ -48,7 +48,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/auth\//],
+          navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

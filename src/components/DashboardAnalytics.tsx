@@ -45,6 +45,7 @@ export const DashboardAnalytics: React.FC<DashboardAnalyticsProps> = ({
     const upcoming7Days = activeCases.filter((c) => {
       if (!c.nextDate) return false;
       const d = new Date(`${c.nextDate}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return false;
       const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       return diff >= 0 && diff <= 7;
     });
@@ -52,7 +53,7 @@ export const DashboardAnalytics: React.FC<DashboardAnalyticsProps> = ({
     const overdueCases = activeCases.filter((c) => {
       if (!c.nextDate) return false;
       const d = new Date(`${c.nextDate}T00:00:00`);
-      return d.getTime() < today.getTime();
+      return !Number.isNaN(d.getTime()) && d.getTime() < today.getTime();
     });
 
     const stageCounts = CASE_STAGES.map((stage) => ({
@@ -79,8 +80,10 @@ export const DashboardAnalytics: React.FC<DashboardAnalyticsProps> = ({
         entry.active += 1;
         if (c.nextDate) {
           const d = new Date(`${c.nextDate}T00:00:00`);
-          const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-          if (diff <= 7) entry.upcoming += 1;
+          if (!Number.isNaN(d.getTime())) {
+            const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+            if (diff >= 0 && diff <= 7) entry.upcoming += 1;
+          }
         }
       }
       handlerMap.set(name, entry);

@@ -10,6 +10,7 @@ import type {
   ServiceStepStatus,
   VehicleTrackingStatus,
 } from '../types/legal';
+import {getLocalTodayIso} from '../utils/storage';
 
 interface CaseFormModalProps {
   initialCase: LegalCase | null;
@@ -38,7 +39,7 @@ export const CaseFormModal: React.FC<CaseFormModalProps> = ({
   onSave,
 }) => {
   const isNew = !initialCase;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalTodayIso();
 
   const [no, setNo] = useState<number>(initialCase?.no ?? nextSerialNo);
   const [contractNo, setContractNo] = useState(initialCase?.contractNo ?? '');
@@ -151,8 +152,8 @@ export const CaseFormModal: React.FC<CaseFormModalProps> = ({
           date: caseDate || legalDate || todayStr,
           title: `Case Registered (${caseNo.trim()})`,
           category: 'filing',
-          description: `Instituted at ${court}${courtLocation ? ` (${courtLocation})` : ''}. Handled by ${caseHandleBy.trim()}.`,
-          actor: caseHandleBy.trim(),
+          description: `Instituted at ${court}${courtLocation ? ` (${courtLocation})` : ''}. Handled by ${caseHandleBy.trim() || 'Unassigned'}.`,
+          actor: caseHandleBy.trim() || 'Unassigned',
         },
       ],
       documents: initialCase?.documents ?? [],

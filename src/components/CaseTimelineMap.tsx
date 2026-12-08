@@ -12,7 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import type {CaseStage, LegalCase, TimelineEvent} from '../types/legal';
-import {isStageCompletedOrder} from '../utils/storage';
+import {getLocalTodayIso, isStageCompletedOrder} from '../utils/storage';
 
 interface CaseTimelineMapProps {
   cases: LegalCase[];
@@ -52,7 +52,7 @@ export const CaseTimelineMap: React.FC<CaseTimelineMapProps> = ({
     [cases, selectedCaseId]
   );
 
-  const [newEventDate, setNewEventDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [newEventDate, setNewEventDate] = useState(() => getLocalTodayIso());
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventDesc, setNewEventDesc] = useState('');
 
@@ -71,7 +71,7 @@ export const CaseTimelineMap: React.FC<CaseTimelineMapProps> = ({
     e.preventDefault();
     if (!newEventTitle.trim()) return;
     onAddTimelineEvent(activeCase.id, {
-      date: newEventDate || new Date().toISOString().slice(0, 10),
+      date: newEventDate || getLocalTodayIso(),
       title: newEventTitle.trim(),
       category: 'remark',
       description: newEventDesc.trim() || 'Court proceeding minute logged',
@@ -183,7 +183,7 @@ export const CaseTimelineMap: React.FC<CaseTimelineMapProps> = ({
               const isCurrent =
                 activeCase.stage === node.stage ||
                 (activeCase.stage === 'Trial' && node.stage === 'Ex-Parte Trial');
-              const isReached = currentOrder >= nodeOrder && activeCase.stage !== 'Closed';
+              const isReached = currentOrder >= nodeOrder;
               const nodeColor = isCurrent
                 ? currentStageColor
                 : isReached

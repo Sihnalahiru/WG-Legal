@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import {CASE_STAGES} from '../data/seedCases';
 import type {CaseStage, CourtType, LegalCase, VehicleTrackingStatus} from '../types/legal';
+import {getLocalTodayIso} from './storage';
 
 export function computeReportAnalytics(cases: LegalCase[], statusColors: Record<CaseStage, string>) {
   const today = new Date();
@@ -13,14 +14,15 @@ export function computeReportAnalytics(cases: LegalCase[], statusColors: Record<
 
   const overdueCases = activeCases.filter((c) => {
     if (!c.nextDate) return false;
-    return new Date(`${c.nextDate}T00:00:00`).getTime() < today.getTime();
+    const d = new Date(`${c.nextDate}T00:00:00`);
+    return !Number.isNaN(d.getTime()) && d.getTime() < today.getTime();
   });
 
   const upcoming7Days = activeCases.filter((c) => {
     if (!c.nextDate) return false;
-    const diff = Math.round(
-      (new Date(`${c.nextDate}T00:00:00`).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const d = new Date(`${c.nextDate}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return false;
+    const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     return diff >= 0 && diff <= 7;
   });
 
@@ -112,7 +114,7 @@ export function exportLegalRegisterExcel(
 ): void {
   const analytics = computeReportAnalytics(cases, statusColors);
   const wb = XLSX.utils.book_new();
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalTodayIso();
 
   // Sheet 1: Executive Summary & Totals
   const summaryRows: Array<Array<string | number>> = [
@@ -319,6 +321,19 @@ export async function exportChartSvgToPng(
   clone.setAttribute('height', String(height));
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 
+  // Inline explicit light-theme colors for standalone SVG serialization so Tailwind
+  // currentColor classes do not default to solid black inside canvas export.
+  clone.querySelectorAll('rect').forEach((el) => {
+    if (el.getAttribute('fill') === 'currentColor') {
+      el.setAttribute('fill', '#F1F5F9');
+    }
+  });
+  clone.querySelectorAll('text').forEach((el) => {
+    if (el.getAttribute('fill') === 'currentColor') {
+      el.setAttribute('fill', '#1E293B');
+    }
+  });
+
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(clone);
   const svgBlob = new Blob([svgStr], {type: 'image/svg+xml;charset=utf-8'});
@@ -347,7 +362,7 @@ export async function exportChartSvgToPng(
         ctx.fillText(`WG Legal Register — ${chartTitle}`, padding, 29);
         ctx.fillStyle = '#CBD5E1';
         ctx.font = '11px monospace';
-        ctx.fillText(new Date().toISOString().slice(0, 10), width + padding - 76, 29);
+        ctx.fillText(getLocalTodayIso(), width + padding - 76, 29);
 
         ctx.drawImage(img, padding, headerHeight, width, height);
 
@@ -382,7 +397,7 @@ export function exportVisualHtmlReport(
   scopeLabel: string
 ): void {
   const analytics = computeReportAnalytics(cases, statusColors);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalTodayIso();
   const maxStage = Math.max(1, ...analytics.stageRows.map((s) => s.count));
 
   const stageSvgBars = analytics.stageRows

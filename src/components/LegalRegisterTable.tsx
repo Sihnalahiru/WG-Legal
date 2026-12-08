@@ -20,7 +20,7 @@ import type {
   VehicleTrackingStatus,
 } from '../types/legal';
 import {exportLegalRegisterExcel} from '../utils/reportsExport';
-import {exportCasesToCSV} from '../utils/storage';
+import {exportCasesToCSV, getLocalTodayIso} from '../utils/storage';
 
 interface LegalRegisterTableProps {
   cases: LegalCase[];
@@ -102,7 +102,7 @@ export const LegalRegisterTable: React.FC<LegalRegisterTableProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `legal-register-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `legal-register-${getLocalTodayIso()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -335,7 +335,7 @@ export const LegalRegisterTable: React.FC<LegalRegisterTableProps> = ({
                               }}
                               className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                             >
-                              {handlers.map((h) => (
+                              {Array.from(new Set([c.caseHandleBy, ...handlers].filter(Boolean))).map((h) => (
                                 <option key={h} value={h}>
                                   {h}
                                 </option>

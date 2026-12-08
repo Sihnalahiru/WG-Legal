@@ -1,11 +1,11 @@
 import {useEffect, useMemo, useState} from 'react';
+import {DotLottieReact} from '@lottiefiles/dotlottie-react';
 import {
   Bell,
   CalendarDays,
   FilePlus2,
   FileSpreadsheet,
   Gavel,
-  GitBranch,
   Landmark,
   Moon,
   Palette,
@@ -18,7 +18,6 @@ import {CaseTimelineMap} from './components/CaseTimelineMap';
 import {CourtCalendarView} from './components/CourtCalendarView';
 import {DashboardAnalytics} from './components/DashboardAnalytics';
 import {DocumentManagerModal} from './components/DocumentManagerModal';
-import {GitHubSyncPanel} from './components/GitHubSyncPanel';
 import {LegalRegisterTable} from './components/LegalRegisterTable';
 import {OfflineIndicator} from './components/OfflineIndicator';
 import {PWAInstallButton} from './components/PWAInstallButton';
@@ -29,7 +28,6 @@ import type {
   CaseDocument,
   CaseStage,
   CourtType,
-  GitHubSyncConfig,
   LegalAlert,
   LegalCase,
   RegisterState,
@@ -39,11 +37,12 @@ import type {
 import {
   deleteDocumentBlob,
   generateUpcomingAlerts,
+  getLocalTodayIso,
   loadLocalState,
   saveLocalState,
 } from './utils/storage';
 
-type ActiveTab = 'dashboard' | 'register' | 'timeline' | 'calendar' | 'reports' | 'github';
+type ActiveTab = 'dashboard' | 'register' | 'timeline' | 'calendar' | 'reports';
 
 export default function App() {
   const [state, setState] = useState<RegisterState>(() => loadLocalState());
@@ -162,10 +161,15 @@ export default function App() {
   useEffect(() => {
     setState((prev) => {
       const scanned = generateUpcomingAlerts(prev.cases, prev.alerts, prev.reminderLeadDays);
-      if (scanned.length === prev.alerts.length) return prev;
+      if (
+        scanned.length === prev.alerts.length &&
+        scanned[0]?.id === prev.alerts[0]?.id
+      ) {
+        return prev;
+      }
       return {...prev, alerts: scanned};
     });
-  }, [state.cases.length, state.reminderLeadDays]);
+  }, [state.cases, state.reminderLeadDays]);
 
   const unreadAlertsCount = useMemo(
     () => state.alerts.filter((a) => !a.read).length,
@@ -212,7 +216,7 @@ export default function App() {
       if (!isNew) {
         const existing = prev.cases.find((c) => c.id === savedCase.id);
         if (existing) {
-          const todayStr = new Date().toISOString().slice(0, 10);
+          const todayStr = getLocalTodayIso();
           if (existing.caseHandleBy !== savedCase.caseHandleBy) {
             finalCase = {
               ...finalCase,
@@ -328,7 +332,7 @@ export default function App() {
   };
 
   const handleQuickHandlerChange = (caseId: string, newHandler: string, reason: string) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalTodayIso();
     commitStateUpdate((prev) => {
       const target = prev.cases.find((c) => c.id === caseId);
       if (!target || target.caseHandleBy === newHandler) return prev;
@@ -381,7 +385,7 @@ export default function App() {
   };
 
   const handleQuickStageChange = (caseId: string, newStage: CaseStage) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalTodayIso();
     commitStateUpdate((prev) => {
       const target = prev.cases.find((c) => c.id === caseId);
       if (!target || target.stage === newStage) return prev;
@@ -427,7 +431,7 @@ export default function App() {
   };
 
   const handleQuickVehicleChange = (caseId: string, newStatus: VehicleTrackingStatus) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalTodayIso();
     commitStateUpdate((prev) => {
       const target = prev.cases.find((c) => c.id === caseId);
       if (!target || target.vehicleStatus === newStatus) return prev;
@@ -503,7 +507,7 @@ export default function App() {
   };
 
   const handleAddDocument = (caseId: string, doc: CaseDocument) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalTodayIso();
     commitStateUpdate((prev) => ({
       ...prev,
       cases: prev.cases.map((c) =>
@@ -545,45 +549,12 @@ export default function App() {
     }));
   };
 
-  const handleMarkDocumentsSynced = (uploadedDocs: Array<{id: string; githubPath: string}>) => {
-    const map = new Map(uploadedDocs.map((d) => [d.id, d.githubPath]));
-    commitStateUpdate((prev) => ({
-      ...prev,
-      cases: prev.cases.map((c) => ({
-        ...c,
-        documents: c.documents.map((d) =>
-          map.has(d.id) ? {...d, syncedToGitHub: true, githubPath: map.get(d.id)} : d
-        ),
-      })),
-    }));
-  };
-
-  const handleUpdateGitHubConfig = (partial: Partial<GitHubSyncConfig>) => {
-    setState((prev) => ({
-      ...prev,
-      githubConfig: {...prev.githubConfig, ...partial},
-    }));
-  };
-
-  const handleApplyPulledState = (pulled: Partial<RegisterState>) => {
-    if (!Array.isArray(pulled.cases)) return;
-    commitStateUpdate((prev) => ({
-      ...prev,
-      cases: pulled.cases!,
-      handlers: pulled.handlers || prev.handlers,
-      fileSendRecipients: pulled.fileSendRecipients || prev.fileSendRecipients,
-      statusColors: pulled.statusColors || prev.statusColors,
-      reminderLeadDays: pulled.reminderLeadDays || prev.reminderLeadDays,
-    }));
-  };
-
   const navItems: Array<{id: ActiveTab; label: string; icon: typeof Landmark}> = [
     {id: 'dashboard', label: 'Dashboard', icon: Landmark},
     {id: 'register', label: 'Register', icon: ScrollText},
     {id: 'timeline', label: 'Timeline', icon: Gavel},
     {id: 'calendar', label: 'Calendar', icon: CalendarDays},
     {id: 'reports', label: 'Reports', icon: FileSpreadsheet},
-    {id: 'github', label: 'GitHub', icon: GitBranch},
   ];
 
   return (
@@ -595,9 +566,17 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
-            className="font-display text-lg font-bold tracking-tight text-[#1E3A5F] dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-[#1E3A5F] dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            WG Legal Register
+            <span>WG Legal Register</span>
+            <span className="w-9 h-9 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <DotLottieReact
+                src="https://lottie.host/ae6a87d9-6ecb-42df-9efa-9efe417cdc09/Zq7ZZWTe0Z.lottie"
+                loop
+                autoplay
+                className="w-full h-full"
+              />
+            </span>
           </button>
 
           {/* Zone 2: Concise single-line navigation links with legal icons */}
@@ -651,9 +630,7 @@ export default function App() {
             <span className="font-mono tabular-nums">{state.cases.length} cases</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="hidden sm:inline font-mono text-[11px] tabular-nums">
-              {state.githubConfig.lastSyncedAt
-                ? `GitHub Synced ${new Date(state.githubConfig.lastSyncedAt).toLocaleDateString()}`
-                : 'Local PWA Vault Active'}
+              Local PWA Vault Active
             </span>
           </div>
 
@@ -790,21 +767,12 @@ export default function App() {
             statusColors={state.statusColors}
           />
         )}
-
-        {activeTab === 'github' && (
-          <GitHubSyncPanel
-            state={state}
-            onUpdateConfig={handleUpdateGitHubConfig}
-            onApplyPulledState={handleApplyPulledState}
-            onMarkDocumentsSynced={handleMarkDocumentsSynced}
-          />
-        )}
       </main>
 
       {/* Mobile PWA Bottom Tab Bar (<= 15% mobile height) */}
       <nav
         aria-label="Mobile Navigation"
-        className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 items-center"
+        className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center"
       >
         {navItems.map((item) => {
           const Icon = item.icon;

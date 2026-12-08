@@ -594,12 +594,6 @@ export const INITIAL_REGISTER_STATE: RegisterState = {
   ],
   reminderLeadDays: 3,
   browserNotificationsEnabled: false,
-  githubConfig: {
-    owner: '',
-    repo: 'legal-register-data',
-    branch: 'main',
-    path: 'data/legal-register.json',
-  },
   version: 1,
   updatedAt: '2026-12-08T08:05:00.000Z',
 };

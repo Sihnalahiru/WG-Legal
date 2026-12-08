@@ -66,8 +66,6 @@ export interface CaseDocument {
   sizeBytes: number;
   uploadedAt: string;
   uploadedBy: string;
-  githubPath?: string;
-  syncedToGitHub?: boolean;
   note?: string;
 }
 
@@ -114,17 +112,6 @@ export interface LegalAlert {
   read: boolean;
 }
 
-export interface GitHubSyncConfig {
-  owner: string;
-  repo: string;
-  branch: string;
-  path: string;
-  lastSyncedAt?: string;
-  lastCommitSha?: string;
-  lastContentSha?: string;
-  lastChecksum?: string;
-}
-
 export interface RegisterState {
   cases: LegalCase[];
   handlers: string[];
@@ -133,7 +120,6 @@ export interface RegisterState {
   alerts: LegalAlert[];
   reminderLeadDays: number;
   browserNotificationsEnabled: boolean;
-  githubConfig: GitHubSyncConfig;
   version: number;
   updatedAt: string;
 }

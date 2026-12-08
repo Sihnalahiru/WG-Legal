@@ -14,6 +14,7 @@ import {
   exportLegalRegisterExcel,
   exportVisualHtmlReport,
 } from '../utils/reportsExport';
+import {getLocalTodayIso} from '../utils/storage';
 
 interface ReportsExportStudioProps {
   cases: LegalCase[];
@@ -67,7 +68,7 @@ export const ReportsExportStudio: React.FC<ReportsExportStudioProps> = ({
     'Small Claim Court': '#0F766E',
   };
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalTodayIso();
 
   return (
     <div className="space-y-6">
@@ -460,59 +461,65 @@ export const ReportsExportStudio: React.FC<ReportsExportStudioProps> = ({
                 PNG
               </button>
             </div>
-            <svg
-              ref={handlerChartRef}
-              viewBox={`0 0 520 ${Math.max(1, analytics.handlerRows.length) * 32 + 16}`}
-              className="w-full h-auto"
-            >
-              {analytics.handlerRows.map((h, i) => {
-                const y = i * 32 + 8;
-                const activeW = Math.round((h.active / maxHandlerCount) * 230);
-                const settledW = Math.round((h.settled / maxHandlerCount) * 230);
-                return (
-                  <g key={h.handler}>
-                    <text
-                      x="0"
-                      y={y + 14}
-                      fontSize="11"
-                      fill="currentColor"
-                      className="text-slate-700 dark:text-slate-300"
-                    >
-                      {h.handler.slice(0, 22)}
-                    </text>
-                    <rect
-                      x="165"
-                      y={y}
-                      width="230"
-                      height="18"
-                      rx="3"
-                      fill="currentColor"
-                      className="text-slate-100 dark:text-slate-800"
-                    />
-                    <rect x="165" y={y} width={activeW} height="18" rx="3" fill="#1E3A5F" />
-                    <rect
-                      x={165 + activeW}
-                      y={y}
-                      width={settledW}
-                      height="18"
-                      rx="3"
-                      fill="#15803D"
-                    />
-                    <text
-                      x="406"
-                      y={y + 14}
-                      fontSize="11"
-                      fontWeight="600"
-                      fontFamily="monospace"
-                      fill="currentColor"
-                      className="text-slate-900 dark:text-slate-100"
-                    >
-                      {h.total} ({h.active} act)
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+            {analytics.handlerRows.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                No cases match the selected report filters.
+              </div>
+            ) : (
+              <svg
+                ref={handlerChartRef}
+                viewBox={`0 0 520 ${Math.max(1, analytics.handlerRows.length) * 32 + 16}`}
+                className="w-full h-auto"
+              >
+                {analytics.handlerRows.map((h, i) => {
+                  const y = i * 32 + 8;
+                  const activeW = Math.round((h.active / maxHandlerCount) * 230);
+                  const settledW = Math.round((h.settled / maxHandlerCount) * 230);
+                  return (
+                    <g key={h.handler}>
+                      <text
+                        x="0"
+                        y={y + 14}
+                        fontSize="11"
+                        fill="currentColor"
+                        className="text-slate-700 dark:text-slate-300"
+                      >
+                        {h.handler.slice(0, 22)}
+                      </text>
+                      <rect
+                        x="165"
+                        y={y}
+                        width="230"
+                        height="18"
+                        rx="3"
+                        fill="currentColor"
+                        className="text-slate-100 dark:text-slate-800"
+                      />
+                      <rect x="165" y={y} width={activeW} height="18" rx="3" fill="#1E3A5F" />
+                      <rect
+                        x={165 + activeW}
+                        y={y}
+                        width={settledW}
+                        height="18"
+                        rx="3"
+                        fill="#15803D"
+                      />
+                      <text
+                        x="406"
+                        y={y + 14}
+                        fontSize="11"
+                        fontWeight="600"
+                        fontFamily="monospace"
+                        fill="currentColor"
+                        className="text-slate-900 dark:text-slate-100"
+                      >
+                        {h.total} ({h.active} act)
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            )}
           </div>
 
           {/* Chart 4: Vehicle Handover & Seizure Distribution */}
