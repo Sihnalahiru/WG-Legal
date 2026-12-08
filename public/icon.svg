@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#1E3A5F"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" stroke="#93C5FD" stroke-opacity="0.25" stroke-width="4"/>
+  <!-- Scales of Justice / Ledger Crest -->
+  <path d="M256 108V376" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round"/>
+  <path d="M180 376H332" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 164H368" stroke="#D4AF37" stroke-width="18" stroke-linecap="round"/>
+  <!-- Left pan -->
+  <path d="M144 164L104 256H184L144 164Z" stroke="#F8FAFC" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M98 256C98 282 118 300 144 300C170 300 190 282 190 256H98Z" fill="#D4AF37"/>
+  <!-- Right pan -->
+  <path d="M368 164L328 256H408L368 164Z" stroke="#F8FAFC" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M322 256C322 282 342 300 368 300C394 300 414 282 414 256H322Z" fill="#D4AF37"/>
+  <circle cx="256" cy="108" r="18" fill="#D4AF37"/>
+</svg>
